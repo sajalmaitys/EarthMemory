@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
+import { Layers, RotateCcw } from "lucide-react";
 import { DomainConfig, RegionObservation } from "@/types/earth";
 
 interface EarthMapProps {
@@ -11,9 +12,11 @@ interface EarthMapProps {
   onSelectObservation: (obs: RegionObservation) => void;
 }
 
+type BasemapMode = "canvas" | "satellite";
+
 /**
  * Interactive MapLibre GL JS world map shared across all four domains.
- * Uses Esri World Light Gray Base tiles to match the warm off-white workspace.
+ * Supports toggling between Light Canvas and Satellite Imagery basemaps.
  */
 export function EarthMap({
   observations,
@@ -24,6 +27,7 @@ export function EarthMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [basemap, setBasemap] = useState<BasemapMode>("canvas");
 
   // Initialize MapLibre once on mount
   useEffect(() => {
@@ -44,6 +48,14 @@ export function EarthMap({
             tileSize: 256,
             attribution: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
           },
+          "esri-satellite": {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            ],
+            tileSize: 256,
+            attribution: "© Esri, Maxar, Earthstar Geographics",
+          },
         },
         layers: [
           {
@@ -52,6 +64,15 @@ export function EarthMap({
             source: "esri-light",
             minzoom: 0,
             maxzoom: 16,
+            layout: { visibility: "visible" },
+          },
+          {
+            id: "esri-satellite-layer",
+            type: "raster",
+            source: "esri-satellite",
+            minzoom: 0,
+            maxzoom: 16,
+            layout: { visibility: "none" },
           },
         ],
       },
@@ -68,6 +89,23 @@ export function EarthMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Toggle basemap layer visibility
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+
+    map.setLayoutProperty(
+      "esri-light-layer",
+      "visibility",
+      basemap === "canvas" ? "visible" : "none"
+    );
+    map.setLayoutProperty(
+      "esri-satellite-layer",
+      "visibility",
+      basemap === "satellite" ? "visible" : "none"
+    );
+  }, [basemap]);
 
   // Render clickable markers whenever observations or selection changes
   useEffect(() => {
@@ -119,6 +157,16 @@ export function EarthMap({
     });
   }, [selectedObservation]);
 
+  const handleResetView = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.flyTo({
+      center: [30, 15],
+      zoom: 1.5,
+      duration: 900,
+    });
+  };
+
   return (
     <div className="relative h-[380px] w-full overflow-hidden rounded-lg border border-[#e3e0dd] bg-[#f3f4f6] lg:h-[420px]">
       <div ref={mapContainerRef} className="h-full w-full" />
@@ -131,6 +179,44 @@ export function EarthMap({
         <p className="text-sm font-bold text-white">
           {selectedObservation.name}
         </p>
+      </div>
+
+      {/* Map layer & global view controls */}
+      <div className="absolute bottom-4 left-4 flex items-center gap-2">
+        <div className="flex overflow-hidden rounded-md border border-white/10 bg-black/70 p-0.5 text-white backdrop-blur-[12px]">
+          <button
+            type="button"
+            onClick={() => setBasemap("canvas")}
+            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition ${
+              basemap === "canvas"
+                ? "bg-[#fe6e00] text-white"
+                : "text-white/75 hover:text-white"
+            }`}
+          >
+            <Layers size={12} />
+            Canvas
+          </button>
+          <button
+            type="button"
+            onClick={() => setBasemap("satellite")}
+            className={`rounded px-2.5 py-1 text-xs font-semibold transition ${
+              basemap === "satellite"
+                ? "bg-[#fe6e00] text-white"
+                : "text-white/75 hover:text-white"
+            }`}
+          >
+            Satellite
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleResetView}
+          className="flex items-center gap-1.5 rounded-md border border-white/10 bg-black/70 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-[12px] transition hover:bg-[#fe6e00]"
+        >
+          <RotateCcw size={12} />
+          Global View
+        </button>
       </div>
     </div>
   );

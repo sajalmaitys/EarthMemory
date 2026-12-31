@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Globe2, Clock } from "lucide-react";
+import { Globe2, Clock, Sparkles } from "lucide-react";
 import { DOMAINS, OBSERVATIONS } from "@/lib/mockData";
 import { DomainId, RegionObservation } from "@/types/earth";
 import { Sidebar, NavSection } from "@/components/layout/Sidebar";
@@ -164,6 +164,49 @@ export default function Home() {
                 activeDomain={activeDomain}
                 onSelectDomain={handleDomainSelect}
               />
+
+              {/* Quick natural-language planetary investigations */}
+              <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#e3e0dd] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#fe6e00]">
+                  <Sparkles size={14} />
+                  Quick Investigations:
+                </span>
+                {[
+                  {
+                    label: "Forests in West Bengal since 2015",
+                    obsId: "sundarbans-north",
+                  },
+                  {
+                    label: "Amazon Rondônia canopy loss",
+                    obsId: "amazon-rondonia",
+                  },
+                  {
+                    label: "Mekong Delta flood extent",
+                    obsId: "mekong-delta-coast",
+                  },
+                  {
+                    label: "Pearl River urban expansion",
+                    obsId: "pearl-river-delta",
+                  },
+                ].map((q) => (
+                  <button
+                    key={q.obsId}
+                    type="button"
+                    onClick={() => {
+                      setActiveDomain("all");
+                      setSearchQuery("");
+                      setSelectedObsId(q.obsId);
+                    }}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      selectedObservation.id === q.obsId
+                        ? "border-[#fe6e00] bg-[#fe6e00] text-white"
+                        : "border-[#e3e0dd] bg-[#fcfaf7] text-[#423d38] hover:border-[#fe6e00]/50 hover:text-[#fe6e00]"
+                    }`}
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
 
               {/* Map + Evidence panel */}
               <div className="grid gap-6 lg:grid-cols-12">

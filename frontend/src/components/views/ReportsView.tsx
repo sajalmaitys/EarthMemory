@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Download, CheckCircle2, AlertTriangle } from "lucide-react";
+import { FileText, Download, CheckCircle2, AlertTriangle, Printer, FileJson } from "lucide-react";
 import { RegionObservation } from "@/types/earth";
 
 interface ReportsViewProps {
@@ -53,6 +53,23 @@ export function ReportsView({
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadJson = () => {
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      platform: "EarthMemory",
+      observation: selectedObservation,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `earthmemory-report-${selectedObservation.id}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -65,14 +82,32 @@ export function ReportsView({
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDownloadMarkdown}
-          className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-[#fe6e00] px-4 text-sm font-medium text-white transition hover:bg-[#ff6b00]"
-        >
-          <Download size={16} />
-          Download Report (.md)
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-[#e3e0dd] bg-white px-3.5 text-sm font-medium text-[#423d38] transition hover:border-[#d1d5dc]"
+          >
+            <Printer size={15} />
+            Print / PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadJson}
+            className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-[#e3e0dd] bg-white px-3.5 text-sm font-medium text-[#423d38] transition hover:border-[#d1d5dc]"
+          >
+            <FileJson size={15} />
+            Export JSON
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadMarkdown}
+            className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-[#fe6e00] px-4 text-sm font-medium text-white transition hover:bg-[#ff6b00]"
+          >
+            <Download size={16} />
+            Download (.md)
+          </button>
+        </div>
       </div>
 
       {/* Region selector */}
