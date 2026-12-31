@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
-import { Layers, RotateCcw } from "lucide-react";
+import { Layers, RotateCcw, Globe, Map as MapIcon, Compass } from "lucide-react";
 import { DomainConfig, RegionObservation } from "@/types/earth";
 
 interface EarthMapProps {
@@ -12,11 +12,15 @@ interface EarthMapProps {
   onSelectObservation: (obs: RegionObservation) => void;
 }
 
-type BasemapMode = "canvas" | "satellite";
+type BasemapMode = "canvas" | "satellite" | "terrain";
+type ProjectionMode = "globe" | "mercator";
 
 /**
- * Interactive MapLibre GL JS world map shared across all four domains.
- * Supports toggling between Light Canvas and Satellite Imagery basemaps.
+ * Modern interactive MapLibre GL JS map with:
+ * - 3D Globe / 2D Flat projection toggle
+ * - Canvas / Satellite / Terrain basemap switcher
+ * - Hover tooltips, pulsing active marker, and GeoJSON study-area polygons
+ * - Live cursor Lat / Lng / Zoom telemetry HUD + metric ScaleControl
  */
 export function EarthMap({
   observations,
@@ -27,7 +31,19 @@ export function EarthMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const popupRef = useRef<maplibregl.Popup | null>(null);
+
   const [basemap, setBasemap] = useState<BasemapMode>("canvas");
+  const [projection, setProjection] = useState<ProjectionMode>("globe");
+  const [cursorCoords, setCursorCoords] = useState<{
+    lng: number;
+    lat: number;
+    zoom: number;
+  }>({
+    lng: selectedObservation.coordinates[0],
+    lat: selectedObservation.coordinates[1],
+    zoom: selectedObservation.zoom,
+  });
 
   // Initialize MapLibre once on mount
   useEffect(() => {
@@ -39,6 +55,7 @@ export function EarthMap({
       container: mapContainerRef.current,
       style: {
         version: 8,
+        projection: { type: "globe" },
         sources: {
           "esri-light": {
             type: "raster",
@@ -55,6 +72,14 @@ export function EarthMap({
             ],
             tileSize: 256,
             attribution: "© Esri, Maxar, Earthstar Geographics",
+          },
+          "esri-terrain": {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+            ],
+            tileSize: 256,
+            attribution: "© Esri, USGS, NOAA",
           },
         },
         layers: [
@@ -74,10 +99,19 @@ export function EarthMap({
             maxzoom: 16,
             layout: { visibility: "none" },
           },
+          {
+            id: "esri-terrain-layer",
+            type: "raster",
+            source: "esri-terrain",
+            minzoom: 0,
+            maxzoom: 16,
+            layout: { visibility: "none" },
+          },
         ],
       },
       center: selectedObservation.coordinates,
-      zoom: 2.2,
+      zoom: 2.4,
+      pitch: 15,
     });
 
     map.on("load", () => {
@@ -140,10 +174,41 @@ export function EarthMap({
       });
     });
 
-    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    // Live telemetry coordinate tracking
+    map.on("mousemove", (e) => {
+      setCursorCoords({
+        lng: Number(e.lngLat.lng.toFixed(3)),
+        lat: Number(e.lngLat.lat.toFixed(3)),
+        zoom: Number(map.getZoom().toFixed(1)),
+      });
+    });
+    map.on("zoomend", () => {
+      setCursorCoords((prev) => ({
+        ...prev,
+        zoom: Number(map.getZoom().toFixed(1)),
+      }));
+    });
+
+    map.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: true }),
+      "top-right"
+    );
+    map.addControl(new maplibregl.FullscreenControl(), "top-right");
+    map.addControl(
+      new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }),
+      "bottom-right"
+    );
+
+    popupRef.current = new maplibregl.Popup({
+      closeButton: false,
+      closeOnClick: false,
+      offset: 16,
+    });
+
     mapRef.current = map;
 
     return () => {
+      popupRef.current?.remove();
       map.remove();
       mapRef.current = null;
     };
@@ -165,9 +230,21 @@ export function EarthMap({
       "visibility",
       basemap === "satellite" ? "visible" : "none"
     );
+    map.setLayoutProperty(
+      "esri-terrain-layer",
+      "visibility",
+      basemap === "terrain" ? "visible" : "none"
+    );
   }, [basemap]);
 
-  // Render clickable markers whenever observations or selection changes
+  // Toggle 3D Globe vs 2D Flat Mercator projection
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    map.setProjection({ type: projection });
+  }, [projection]);
+
+  // Render clickable markers with hover popups
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -180,23 +257,61 @@ export function EarthMap({
       const color = domain?.accentColor ?? "#fe6e00";
       const isSelected = obs.id === selectedObservation.id;
 
-      const el = document.createElement("button");
-      el.type = "button";
-      el.ariaLabel = obs.name;
-      el.style.width = isSelected ? "22px" : "16px";
-      el.style.height = isSelected ? "22px" : "16px";
-      el.style.borderRadius = "9999px";
-      el.style.backgroundColor = color;
-      el.style.border = isSelected ? "3px solid #ffffff" : "2px solid #423d38";
-      el.style.boxShadow = isSelected
-        ? `0 0 0 6px ${color}40, 0 4px 12px rgba(0,0,0,0.25)`
-        : `0 0 0 3px ${color}25`;
-      el.style.cursor = "pointer";
-      el.style.transition = "transform 150ms ease";
+      const wrapper = document.createElement("button");
+      wrapper.type = "button";
+      wrapper.ariaLabel = obs.name;
+      wrapper.style.position = "relative";
+      wrapper.style.display = "flex";
+      wrapper.style.alignItems = "center";
+      wrapper.style.justifyContent = "center";
+      wrapper.style.width = isSelected ? "28px" : "20px";
+      wrapper.style.height = isSelected ? "28px" : "20px";
+      wrapper.style.cursor = "pointer";
+      wrapper.style.background = "transparent";
+      wrapper.style.border = "none";
+      wrapper.style.padding = "0";
 
-      el.addEventListener("click", () => onSelectObservation(obs));
+      if (isSelected) {
+        const pulse = document.createElement("span");
+        pulse.className = "animate-ping";
+        pulse.style.position = "absolute";
+        pulse.style.width = "28px";
+        pulse.style.height = "28px";
+        pulse.style.borderRadius = "9999px";
+        pulse.style.backgroundColor = color;
+        pulse.style.opacity = "0.45";
+        wrapper.appendChild(pulse);
+      }
 
-      const marker = new maplibregl.Marker({ element: el })
+      const dot = document.createElement("span");
+      dot.style.position = "relative";
+      dot.style.width = isSelected ? "18px" : "13px";
+      dot.style.height = isSelected ? "18px" : "13px";
+      dot.style.borderRadius = "9999px";
+      dot.style.backgroundColor = color;
+      dot.style.border = isSelected ? "3px solid #ffffff" : "2px solid #423d38";
+      dot.style.boxShadow = "0 2px 8px rgba(0,0,0,0.35)";
+      wrapper.appendChild(dot);
+
+      wrapper.addEventListener("click", () => onSelectObservation(obs));
+      wrapper.addEventListener("mouseenter", () => {
+        if (!popupRef.current) return;
+        popupRef.current
+          .setLngLat(obs.coordinates)
+          .setHTML(
+            `<div style="font-family: ui-sans-serif, system-ui, sans-serif; padding: 2px 4px; color: #423d38;">
+              <div style="font-size: 11px; font-weight: 700; color: #fe6e00; text-transform: uppercase;">${obs.domain}</div>
+              <div style="font-size: 13px; font-weight: 700; margin-top: 2px;">${obs.name}</div>
+              <div style="font-size: 11px; color: #797067;">${obs.affectedAreaKm2} ${obs.metricUnit} (${obs.period})</div>
+            </div>`
+          )
+          .addTo(map);
+      });
+      wrapper.addEventListener("mouseleave", () => {
+        popupRef.current?.remove();
+      });
+
+      const marker = new maplibregl.Marker({ element: wrapper })
         .setLngLat(obs.coordinates)
         .addTo(map);
 
@@ -227,7 +342,8 @@ export function EarthMap({
     map.flyTo({
       center: selectedObservation.coordinates,
       zoom: selectedObservation.zoom,
-      duration: 1100,
+      pitch: 25,
+      duration: 1200,
       essential: true,
     });
   }, [selectedObservation]);
@@ -236,14 +352,15 @@ export function EarthMap({
     const map = mapRef.current;
     if (!map) return;
     map.flyTo({
-      center: [30, 15],
-      zoom: 1.5,
-      duration: 900,
+      center: [30, 18],
+      zoom: 1.6,
+      pitch: 10,
+      duration: 1000,
     });
   };
 
   return (
-    <div className="relative h-[380px] w-full overflow-hidden rounded-lg border border-[#e3e0dd] bg-[#f3f4f6] lg:h-[420px]">
+    <div className="relative h-[400px] w-full overflow-hidden rounded-lg border border-[#e3e0dd] bg-[#0d131f] lg:h-[440px]">
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {/* Floating frosted region badge */}
@@ -256,31 +373,58 @@ export function EarthMap({
         </p>
       </div>
 
-      {/* Map layer & global view controls */}
-      <div className="absolute bottom-4 left-4 flex items-center gap-2">
+      {/* Bottom-left modern map toolbar */}
+      <div className="absolute bottom-4 left-4 flex flex-wrap items-center gap-2">
+        {/* Basemap switcher */}
+        <div className="flex overflow-hidden rounded-md border border-white/10 bg-black/70 p-0.5 text-white backdrop-blur-[12px]">
+          {(
+            [
+              ["canvas", "Canvas"],
+              ["satellite", "Satellite"],
+              ["terrain", "Terrain"],
+            ] as [BasemapMode, string][]
+          ).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setBasemap(mode)}
+              className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
+                basemap === mode
+                  ? "bg-[#fe6e00] text-white"
+                  : "text-white/75 hover:text-white"
+              }`}
+            >
+              {mode === "canvas" && <Layers size={12} />}
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* 3D Globe / 2D Flat toggle */}
         <div className="flex overflow-hidden rounded-md border border-white/10 bg-black/70 p-0.5 text-white backdrop-blur-[12px]">
           <button
             type="button"
-            onClick={() => setBasemap("canvas")}
-            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition ${
-              basemap === "canvas"
+            onClick={() => setProjection("globe")}
+            className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
+              projection === "globe"
                 ? "bg-[#fe6e00] text-white"
                 : "text-white/75 hover:text-white"
             }`}
           >
-            <Layers size={12} />
-            Canvas
+            <Globe size={12} />
+            3D Globe
           </button>
           <button
             type="button"
-            onClick={() => setBasemap("satellite")}
-            className={`rounded px-2.5 py-1 text-xs font-semibold transition ${
-              basemap === "satellite"
+            onClick={() => setProjection("mercator")}
+            className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition ${
+              projection === "mercator"
                 ? "bg-[#fe6e00] text-white"
                 : "text-white/75 hover:text-white"
             }`}
           >
-            Satellite
+            <MapIcon size={12} />
+            2D Flat
           </button>
         </div>
 
@@ -292,6 +436,15 @@ export function EarthMap({
           <RotateCcw size={12} />
           Global View
         </button>
+      </div>
+
+      {/* Live Telemetry Coordinates HUD */}
+      <div className="pointer-events-none absolute bottom-12 right-3 hidden items-center gap-2 rounded-md border border-white/10 bg-black/70 px-2.5 py-1 font-mono text-[11px] text-white/90 backdrop-blur-[12px] sm:flex">
+        <Compass size={12} className="text-[#fe6e00]" />
+        <span>
+          {cursorCoords.lat.toFixed(2)}°, {cursorCoords.lng.toFixed(2)}° • Z
+          {cursorCoords.zoom}
+        </span>
       </div>
     </div>
   );
