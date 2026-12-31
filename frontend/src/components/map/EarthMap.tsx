@@ -13,7 +13,7 @@ interface EarthMapProps {
 
 /**
  * Interactive MapLibre GL JS world map shared across all four domains.
- * Uses Carto Dark Matter raster tiles so no external API key is required.
+ * Uses Esri World Light Gray Base tiles to match the warm off-white workspace.
  */
 export function EarthMap({
   observations,
@@ -36,10 +36,10 @@ export function EarthMap({
       style: {
         version: 8,
         sources: {
-          "esri-dark": {
+          "esri-light": {
             type: "raster",
             tiles: [
-              "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+              "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
             ],
             tileSize: 256,
             attribution: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
@@ -47,9 +47,9 @@ export function EarthMap({
         },
         layers: [
           {
-            id: "esri-dark-layer",
+            id: "esri-light-layer",
             type: "raster",
-            source: "esri-dark",
+            source: "esri-light",
             minzoom: 0,
             maxzoom: 16,
           },
@@ -74,13 +74,12 @@ export function EarthMap({
     const map = mapRef.current;
     if (!map) return;
 
-    // Clear previous markers
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
     observations.forEach((obs) => {
       const domain = domains.find((d) => d.id === obs.domain);
-      const color = domain?.accentColor ?? "#10b981";
+      const color = domain?.accentColor ?? "#fe6e00";
       const isSelected = obs.id === selectedObservation.id;
 
       const el = document.createElement("button");
@@ -90,10 +89,10 @@ export function EarthMap({
       el.style.height = isSelected ? "22px" : "16px";
       el.style.borderRadius = "9999px";
       el.style.backgroundColor = color;
-      el.style.border = isSelected ? "3px solid #ffffff" : "2px solid #080D17";
+      el.style.border = isSelected ? "3px solid #ffffff" : "2px solid #423d38";
       el.style.boxShadow = isSelected
-        ? `0 0 0 6px ${color}40, 0 4px 12px rgba(0,0,0,0.6)`
-        : `0 0 0 3px ${color}30`;
+        ? `0 0 0 6px ${color}40, 0 4px 12px rgba(0,0,0,0.25)`
+        : `0 0 0 3px ${color}25`;
       el.style.cursor = "pointer";
       el.style.transition = "transform 150ms ease";
 
@@ -121,15 +120,15 @@ export function EarthMap({
   }, [selectedObservation]);
 
   return (
-    <div className="relative h-[380px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#080D17] lg:h-[420px]">
+    <div className="relative h-[380px] w-full overflow-hidden rounded-lg border border-[#e3e0dd] bg-[#f3f4f6] lg:h-[420px]">
       <div ref={mapContainerRef} className="h-full w-full" />
 
-      {/* Floating region badge */}
-      <div className="pointer-events-none absolute left-4 top-4 rounded-xl border border-white/10 bg-[#080D17]/85 px-3.5 py-2 backdrop-blur">
-        <p className="text-[11px] uppercase tracking-wider text-emerald-400">
+      {/* Floating frosted region badge */}
+      <div className="pointer-events-none absolute left-4 top-4 rounded-lg border border-white/10 bg-black/70 px-3.5 py-2 text-white backdrop-blur-[12px]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#ffb74d]">
           Active Study Area
         </p>
-        <p className="text-sm font-semibold text-white">
+        <p className="text-sm font-bold text-white">
           {selectedObservation.name}
         </p>
       </div>

@@ -41,10 +41,10 @@ export function ExplorerView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#fe6e00]">
             Earth Explorer
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">
+          <h1 className="mt-1 text-2xl font-bold text-[#423d38]">
             Compare Historical Satellite Observations
           </h1>
         </div>
@@ -55,10 +55,10 @@ export function ExplorerView({
               key={obs.id}
               type="button"
               onClick={() => onSelectObservation(obs)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+              className={`rounded-md border px-3.5 py-2 text-xs font-semibold transition ${
                 obs.id === selectedObservation.id
-                  ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
-                  : "border-white/10 bg-[#101827] text-slate-400 hover:text-white"
+                  ? "border-[#fe6e00] bg-[#fe6e00] text-white"
+                  : "border-[#e3e0dd] bg-white text-[#797067] hover:border-[#d1d5dc] hover:text-[#423d38]"
               }`}
             >
               {obs.name}
@@ -68,19 +68,21 @@ export function ExplorerView({
       </div>
 
       {/* Two-year comparison bar */}
-      <div className="grid gap-4 rounded-2xl border border-white/10 bg-[#101827] p-5 md:grid-cols-3">
+      <div className="grid gap-4 rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] md:grid-cols-3">
         <div>
-          <label className="text-xs text-slate-400">Baseline Year</label>
+          <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[#797067]">
+            Baseline Year
+          </label>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {years.map((y) => (
               <button
                 key={`base-${y}`}
                 type="button"
                 onClick={() => setBaselineYear(y)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                className={`rounded-[6px] px-2.5 py-1 text-xs font-semibold transition ${
                   baselineYear === y
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-[#080D17] text-slate-400 hover:text-white"
+                    ? "bg-[#fe6e00] text-white"
+                    : "bg-[#f3f4f6] text-[#797067] hover:text-[#423d38]"
                 }`}
               >
                 {y}
@@ -90,17 +92,19 @@ export function ExplorerView({
         </div>
 
         <div>
-          <label className="text-xs text-slate-400">Comparison Year</label>
+          <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[#797067]">
+            Comparison Year
+          </label>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {years.map((y) => (
               <button
                 key={`target-${y}`}
                 type="button"
                 onClick={() => setTargetYear(y)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                className={`rounded-[6px] px-2.5 py-1 text-xs font-semibold transition ${
                   targetYear === y
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-[#080D17] text-slate-400 hover:text-white"
+                    ? "bg-[#fe6e00] text-white"
+                    : "bg-[#f3f4f6] text-[#797067] hover:text-[#423d38]"
                 }`}
               >
                 {y}
@@ -109,24 +113,24 @@ export function ExplorerView({
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#080D17] px-4 py-3">
+        <div className="flex items-center justify-between rounded-lg border border-[#e3e0dd] bg-[#fcfaf7] px-4 py-3">
           <div>
-            <p className="flex items-center gap-1.5 text-xs text-slate-400">
-              <ArrowLeftRight size={13} className="text-emerald-400" />
+            <p className="flex items-center gap-1.5 text-xs font-medium text-[#797067]">
+              <ArrowLeftRight size={13} className="text-[#fe6e00]" />
               Net Change ({baselineYear} → {targetYear})
             </p>
-            <p className="mt-1 text-xl font-bold text-white">
+            <p className="mt-1 text-xl font-bold text-[#423d38]">
               {periodDelta >= 0 ? `+${periodDelta}` : periodDelta}{" "}
               {selectedObservation.metricUnit}
             </p>
           </div>
-          <Globe2 size={24} className="text-emerald-400/70" />
+          <Globe2 size={24} className="text-[#fe6e00]" />
         </div>
       </div>
 
       {/* Expanded Map + Evidence */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5 lg:col-span-8">
+        <div className="rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] lg:col-span-8">
           <EarthMap
             observations={observations}
             domains={domains}

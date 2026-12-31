@@ -58,7 +58,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#060B14] text-slate-100">
+    <div className="flex min-h-screen bg-[#fcfaf7] text-[#423d38]">
       <Sidebar
         activeNav={activeNav}
         onSelectNav={setActiveNav}
@@ -70,7 +70,7 @@ export default function Home() {
         <TopBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
         {/* Mobile navigation pills */}
-        <div className="flex gap-2 overflow-x-auto border-b border-white/10 bg-[#080D17] px-4 py-2.5 lg:hidden">
+        <div className="flex gap-2 overflow-x-auto border-b border-white/10 bg-black/70 px-4 py-2.5 text-white backdrop-blur-[12px] lg:hidden">
           {(
             [
               ["overview", "Dashboard"],
@@ -83,10 +83,10 @@ export default function Home() {
               key={id}
               type="button"
               onClick={() => setActiveNav(id)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 activeNav === id
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#fe6e00] text-white"
+                  : "text-white/70 hover:text-white"
               }`}
             >
               {label}
@@ -94,7 +94,7 @@ export default function Home() {
           ))}
         </div>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 md:px-8">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-4 py-6 md:px-8">
           {activeNav === "explorer" ? (
             <ExplorerView
               observations={filteredObservations}
@@ -121,10 +121,10 @@ export default function Home() {
               {/* Page header */}
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400">
+                  <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#fe6e00]">
                     Planetary Intelligence
                   </p>
-                  <h1 className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl">
+                  <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#423d38] md:text-[2rem] md:leading-[2.5rem]">
                     Understand how our planet is changing.
                   </h1>
                 </div>
@@ -133,7 +133,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setActiveDomain("all")}
-                    className="rounded-xl border border-white/10 bg-[#101827] px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-emerald-400/40 hover:text-white"
+                    className="h-10 rounded-[6px] bg-[#fe6e00] px-4 text-sm font-medium text-white transition hover:bg-[#ff6b00]"
                   >
                     Show All 4 Domains
                   </button>
@@ -149,15 +149,15 @@ export default function Home() {
 
               {/* Map + Evidence panel */}
               <div className="grid gap-6 lg:grid-cols-12">
-                <section className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#101827] p-5 lg:col-span-8">
+                <section className="flex flex-col justify-between rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] lg:col-span-8">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <Globe2 size={20} className="text-emerald-400" />
+                      <Globe2 size={20} className="text-[#fe6e00]" />
                       <div>
-                        <h2 className="text-base font-semibold text-white">
+                        <h2 className="text-lg font-bold text-[#423d38]">
                           Global Earth Explorer
                         </h2>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#797067]">
                           Click any monitoring marker to inspect historical change
                         </p>
                       </div>
@@ -170,10 +170,10 @@ export default function Home() {
                           key={obs.id}
                           type="button"
                           onClick={() => setSelectedObsId(obs.id)}
-                          className={`rounded-lg px-2.5 py-1 text-xs transition ${
+                          className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
                             obs.id === selectedObservation.id
-                              ? "bg-emerald-500/20 font-medium text-emerald-300 border border-emerald-400/40"
-                              : "bg-[#080D17] text-slate-400 border border-white/10 hover:text-white"
+                              ? "border-[#fe6e00] bg-[#fe6e00] text-white"
+                              : "border-[#e3e0dd] bg-[#fcfaf7] text-[#797067] hover:border-[#d1d5dc] hover:text-[#423d38]"
                           }`}
                         >
                           {obs.name}
@@ -190,9 +190,9 @@ export default function Home() {
                   />
 
                   {/* Earth Timeline year selector */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#080D17] px-4 py-3">
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                      <Clock size={14} className="text-emerald-400" />
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e3e0dd] bg-[#fcfaf7] px-4 py-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.05em] text-[#423d38]">
+                      <Clock size={14} className="text-[#fe6e00]" />
                       Earth Timeline
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -201,10 +201,10 @@ export default function Home() {
                           key={pt.year}
                           type="button"
                           onClick={() => setSelectedYear(pt.year)}
-                          className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                          className={`rounded-[6px] px-3 py-1 text-xs font-semibold transition ${
                             selectedYear === pt.year
-                              ? "bg-emerald-500 text-slate-950"
-                              : "bg-[#101827] text-slate-400 hover:text-white"
+                              ? "bg-[#fe6e00] text-white"
+                              : "bg-[#f3f4f6] text-[#797067] hover:text-[#423d38]"
                           }`}
                         >
                           {pt.year}

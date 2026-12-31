@@ -21,18 +21,18 @@ interface TrendChartProps {
  */
 export function TrendChart({ observation, accentColor }: TrendChartProps) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101827] p-6">
+    <div className="rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-white">
+          <h3 className="text-base font-bold text-[#423d38]">
             Historical Change Trajectory ({observation.period})
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#797067]">
             {observation.metricLabel} in {observation.metricUnit} —{" "}
             {observation.name}
           </p>
         </div>
-        <span className="rounded-lg border border-white/10 bg-[#080D17] px-3 py-1 text-xs text-slate-300">
+        <span className="rounded-md border border-[#e3e0dd] bg-[#f3f4f6] px-3 py-1 font-mono text-xs text-[#423d38]">
           Unit: {observation.metricUnit}
         </span>
       </div>
@@ -45,20 +45,20 @@ export function TrendChart({ observation, accentColor }: TrendChartProps) {
           >
             <defs>
               <linearGradient id="earthGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={accentColor} stopOpacity={0.35} />
-                <stop offset="95%" stopColor={accentColor} stopOpacity={0} />
+                <stop offset="5%" stopColor={accentColor} stopOpacity={0.6} />
+                <stop offset="95%" stopColor={accentColor} stopOpacity={0.05} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e3e0dd" />
             <XAxis
               dataKey="year"
-              stroke="#64748b"
+              stroke="#797067"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
-              stroke="#64748b"
+              stroke="#797067"
               fontSize={12}
               tickLine={false}
               axisLine={false}
@@ -66,11 +66,12 @@ export function TrendChart({ observation, accentColor }: TrendChartProps) {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#080D17",
-                borderColor: "rgba(255,255,255,0.12)",
-                borderRadius: "12px",
-                color: "#f8fafc",
+                backgroundColor: "#ffffff",
+                borderColor: "#e3e0dd",
+                borderRadius: "8px",
+                color: "#423d38",
                 fontSize: "12px",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
               }}
             />
             <Area
