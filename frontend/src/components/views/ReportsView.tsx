@@ -202,6 +202,63 @@ export function ReportsView({
           </div>
         </div>
       </div>
+
+      {/* All-Region Summary Table */}
+      <div className="overflow-hidden rounded-[12px] border border-[#e3e0dd] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
+        <div className="border-b border-[#e3e0dd] px-6 py-4">
+          <h3 className="text-sm font-bold text-[#423d38]">
+            Multi-Region Summary Table
+          </h3>
+          <p className="text-xs text-[#797067]">
+            Click any row to load its full report above
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="h-12 bg-[#fe6e00]/5 text-xs font-semibold uppercase tracking-[0.05em] text-[#ff6b00]">
+              <tr>
+                <th className="px-4">Study Area</th>
+                <th className="px-4">Domain</th>
+                <th className="px-4">Detected Change</th>
+                <th className="px-4">Confidence</th>
+                <th className="px-4">Attribution</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e3e0dd]">
+              {observations.map((obs) => (
+                <tr
+                  key={obs.id}
+                  onClick={() => onSelectObservation(obs)}
+                  className={`cursor-pointer transition hover:bg-[#fcfaf7] ${
+                    obs.id === selectedObservation.id ? "bg-[#fe6e00]/5" : ""
+                  }`}
+                >
+                  <td className="px-4 py-3 font-semibold text-[#423d38]">
+                    {obs.name}
+                    <span className="block text-xs font-normal text-[#797067]">
+                      {obs.location}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs font-semibold uppercase text-[#797067]">
+                    {obs.domain}
+                  </td>
+                  <td className="px-4 py-3 font-mono font-semibold text-[#fe6e00]">
+                    {obs.affectedAreaKm2} {obs.metricUnit}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#797067]">
+                    {obs.confidence}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="rounded-full bg-[#fef9c2] px-2.5 py-0.5 text-xs font-semibold text-[#874b00]">
+                      {obs.causeStatus}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

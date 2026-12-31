@@ -73,6 +73,9 @@ export function MonitoringView({
   );
   const [thresholdKm2, setThresholdKm2] = useState<string>("15");
   const [severity, setSeverity] = useState<"High" | "Moderate">("High");
+  const [filterPriority, setFilterPriority] = useState<
+    "all" | "High" | "Moderate"
+  >("all");
 
   const toggleAlert = (id: string) => {
     setAlerts((prev) =>
@@ -168,8 +171,41 @@ export function MonitoringView({
         </button>
       </form>
 
+      {/* Filter bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {(["all", "High", "Moderate"] as const).map((level) => (
+            <button
+              key={level}
+              type="button"
+              onClick={() => setFilterPriority(level)}
+              className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
+                filterPriority === level
+                  ? "border-[#fe6e00] bg-[#fe6e00] text-white"
+                  : "border-[#e3e0dd] bg-white text-[#797067] hover:text-[#423d38]"
+              }`}
+            >
+              {level === "all" ? "All Priorities" : `${level} Priority`}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-medium text-[#797067]">
+          Showing{" "}
+          {
+            alerts.filter(
+              (a) => filterPriority === "all" || a.severity === filterPriority
+            ).length
+          }{" "}
+          of {alerts.length} rules
+        </span>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
-        {alerts.map((alert) => {
+        {alerts
+          .filter(
+            (a) => filterPriority === "all" || a.severity === filterPriority
+          )
+          .map((alert) => {
           const obs = observations.find((o) => o.id === alert.observationId);
           return (
             <div

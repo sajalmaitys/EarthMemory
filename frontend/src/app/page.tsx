@@ -10,6 +10,7 @@ import { DomainCards } from "@/components/dashboard/DomainCards";
 import { ObservationPanel } from "@/components/dashboard/ObservationPanel";
 import { EarthMap } from "@/components/map/EarthMap";
 import { TrendChart } from "@/components/charts/TrendChart";
+import { DomainComparisonChart } from "@/components/charts/DomainComparisonChart";
 import { ExplorerView } from "@/components/views/ExplorerView";
 import { MonitoringView } from "@/components/views/MonitoringView";
 import { ReportsView } from "@/components/views/ReportsView";
@@ -165,6 +166,24 @@ export default function Home() {
                 onSelectDomain={handleDomainSelect}
               />
 
+              {/* Active Domain Intelligence Banner */}
+              {activeDomain !== "all" && (
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#f97015]/40 bg-white px-5 py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#fe6e00]">
+                      Focused Domain: {activeDomainConfig.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#797067]">
+                      Index: <span className="font-semibold text-[#423d38]">{activeDomainConfig.spectralIndex}</span>{" "}
+                      • Sensors: <span className="font-semibold text-[#423d38]">{activeDomainConfig.primarySensors}</span>
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#fef9c2] px-3 py-1 text-xs font-semibold text-[#874b00]">
+                    {filteredObservations.length} active study areas
+                  </span>
+                </div>
+              )}
+
               {/* Quick natural-language planetary investigations */}
               <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#e3e0dd] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#fe6e00]">
@@ -283,11 +302,18 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Historical trajectory chart */}
-              <TrendChart
-                observation={selectedObservation}
-                accentColor={activeDomainConfig.accentColor}
-              />
+              {/* Historical trajectory + cross-region comparison charts */}
+              <div className="grid gap-6 lg:grid-cols-2">
+                <TrendChart
+                  observation={selectedObservation}
+                  accentColor={activeDomainConfig.accentColor}
+                />
+                <DomainComparisonChart
+                  observations={filteredObservations}
+                  selectedId={selectedObservation.id}
+                  onSelectObservation={(obs) => setSelectedObsId(obs.id)}
+                />
+              </div>
             </>
           )}
         </main>

@@ -14,6 +14,8 @@ export const DOMAINS: DomainConfig[] = [
     badgeClass: "bg-[#dcfce7] text-[#016630] border-[#bbf7d0]",
     activeSites: 142,
     totalChangeKm2: "-18.6 km²",
+    spectralIndex: "NDVI / EVI Canopy Index",
+    primarySensors: "Sentinel-2 L2A, Landsat 8/9, NASA FIRMS",
   },
   {
     id: "water",
@@ -24,6 +26,8 @@ export const DOMAINS: DomainConfig[] = [
     badgeClass: "bg-[#dbeafe] text-[#1447e6] border-[#bfdbfe]",
     activeSites: 89,
     totalChangeKm2: "-14.2 km²",
+    spectralIndex: "NDWI / MNDWI Water Index",
+    primarySensors: "Landsat 8/9, Sentinel-2, CHIRPS Rainfall",
   },
   {
     id: "urban",
@@ -34,6 +38,8 @@ export const DOMAINS: DomainConfig[] = [
     badgeClass: "bg-[#fef9c2] text-[#874b00] border-[#fde68a]",
     activeSites: 116,
     totalChangeKm2: "+24.8 km²",
+    spectralIndex: "NDBI Built-Up Index",
+    primarySensors: "Sentinel-2 RGB/NIR, VIIRS Nighttime Lights",
   },
   {
     id: "flood",
@@ -44,6 +50,8 @@ export const DOMAINS: DomainConfig[] = [
     badgeClass: "bg-[#f3e8ff] text-[#8200da] border-[#e9d5ff]",
     activeSites: 64,
     totalChangeKm2: "+31.5 km²",
+    spectralIndex: "SAR Backscatter & Shoreline",
+    primarySensors: "Sentinel-1 SAR, Sentinel-2, Tide Gauges",
   },
 ];
 

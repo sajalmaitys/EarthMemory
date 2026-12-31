@@ -50,4 +50,6 @@ export interface DomainConfig {
   badgeClass: string;
   activeSites: number;
   totalChangeKm2: string;
+  spectralIndex: string;
+  primarySensors: string;
 }
