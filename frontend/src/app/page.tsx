@@ -1,113 +1,183 @@
 "use client";
 
-import {
-  Globe2,
-  Trees,
-  Waves,
-  Building2,
-  CloudRain,
-  Search,
-  Bell,
-  ArrowUpRight,
-} from "lucide-react";
-
-const categories = [
-  {
-    title: "Forest & Vegetation",
-    description: "Monitor vegetation and forest-cover changes.",
-    icon: Trees,
-  },
-  {
-    title: "Water Bodies",
-    description: "Explore rivers, lakes and wetlands.",
-    icon: Waves,
-  },
-  {
-    title: "Urban Expansion",
-    description: "Track land-use and city development.",
-    icon: Building2,
-  },
-  {
-    title: "Flood & Coastal",
-    description: "Investigate flooding and coastal changes.",
-    icon: CloudRain,
-  },
-];
+import { useMemo, useState } from "react";
+import { Globe2, Clock } from "lucide-react";
+import { DOMAINS, OBSERVATIONS } from "@/lib/mockData";
+import { DomainId, RegionObservation } from "@/types/earth";
+import { Sidebar, NavSection } from "@/components/layout/Sidebar";
+import { TopBar } from "@/components/layout/TopBar";
+import { DomainCards } from "@/components/dashboard/DomainCards";
+import { ObservationPanel } from "@/components/dashboard/ObservationPanel";
+import { EarthMap } from "@/components/map/EarthMap";
+import { TrendChart } from "@/components/charts/TrendChart";
 
 export default function Home() {
+  const [activeNav, setActiveNav] = useState<NavSection>("overview");
+  const [activeDomain, setActiveDomain] = useState<DomainId | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedObsId, setSelectedObsId] = useState<string>(OBSERVATIONS[0].id);
+  const [selectedYear, setSelectedYear] = useState<number>(2025);
+
+  // Filter observations by selected domain and search query
+  const filteredObservations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return OBSERVATIONS.filter((obs) => {
+      const matchesDomain = activeDomain === "all" || obs.domain === activeDomain;
+      const matchesSearch =
+        !query ||
+        obs.name.toLowerCase().includes(query) ||
+        obs.location.toLowerCase().includes(query);
+      return matchesDomain && matchesSearch;
+    });
+  }, [activeDomain, searchQuery]);
+
+  // Keep selected observation valid even when filters change
+  const selectedObservation: RegionObservation = useMemo(() => {
+    return (
+      filteredObservations.find((o) => o.id === selectedObsId) ??
+      filteredObservations[0] ??
+      OBSERVATIONS[0]
+    );
+  }, [filteredObservations, selectedObsId]);
+
+  const activeDomainConfig = useMemo(() => {
+    return (
+      DOMAINS.find((d) => d.id === selectedObservation.domain) ?? DOMAINS[0]
+    );
+  }, [selectedObservation.domain]);
+
+  const handleDomainSelect = (domain: DomainId | "all") => {
+    setActiveDomain(domain);
+    if (domain !== "all") {
+      const firstMatch = OBSERVATIONS.find((o) => o.domain === domain);
+      if (firstMatch) setSelectedObsId(firstMatch.id);
+    }
+  };
+
   return (
-    <main className="min-h-screen bg-[#080D17] text-white">
-      <header className="flex h-20 items-center justify-between border-b border-white/10 px-8">
-        <div className="flex items-center gap-3">
-          <Globe2 className="text-emerald-400" size={30} />
-          <span className="text-xl font-semibold tracking-wide">
-            EarthMemory
-          </span>
-        </div>
+    <div className="flex min-h-screen bg-[#060B14] text-slate-100">
+      <Sidebar
+        activeNav={activeNav}
+        onSelectNav={setActiveNav}
+        activeDomain={activeDomain}
+        onSelectDomain={handleDomainSelect}
+      />
 
-        <div className="flex items-center gap-5">
-          <Search className="text-slate-400" />
-          <Bell className="text-slate-400" />
-          <div className="h-9 w-9 rounded-full bg-emerald-500/20" />
-        </div>
-      </header>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
-      <section className="mx-auto max-w-7xl px-8 py-12">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.25em] text-emerald-400">
-          Planetary Intelligence
-        </p>
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 md:px-8">
+          {/* Page header */}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400">
+                Planetary Intelligence
+              </p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl">
+                Understand how our planet is changing.
+              </h1>
+            </div>
 
-        <h1 className="max-w-3xl text-4xl font-bold leading-tight md:text-5xl">
-          Understand how our planet is changing.
-        </h1>
-
-        <p className="mt-5 max-w-2xl text-slate-400">
-          Explore environmental changes through historical satellite observations,
-          geographic intelligence and scientific evidence.
-        </p>
-
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => {
-            const Icon = category.icon;
-            return (
-              <div
-                key={category.title}
-                className="group rounded-2xl border border-white/10 bg-[#101827] p-6 transition hover:border-emerald-400/50 hover:bg-[#142131]"
+            {activeDomain !== "all" && (
+              <button
+                type="button"
+                onClick={() => setActiveDomain("all")}
+                className="rounded-xl border border-white/10 bg-[#101827] px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-emerald-400/40 hover:text-white"
               >
-                <Icon size={28} className="mb-6 text-emerald-400" />
-                <h2 className="text-lg font-semibold">{category.title}</h2>
-                <p className="mt-3 text-sm leading-6 text-slate-400">
-                  {category.description}
-                </p>
-                <div className="mt-6 flex items-center gap-2 text-sm text-emerald-400">
-                  Explore <ArrowUpRight size={16} />
+                Show All 4 Domains
+              </button>
+            )}
+          </div>
+
+          {/* Four domain cards */}
+          <DomainCards
+            domains={DOMAINS}
+            activeDomain={activeDomain}
+            onSelectDomain={handleDomainSelect}
+          />
+
+          {/* Map + Evidence panel */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#101827] p-5 lg:col-span-8">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Globe2 size={20} className="text-emerald-400" />
+                  <div>
+                    <h2 className="text-base font-semibold text-white">
+                      Global Earth Explorer
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Click any monitoring marker to inspect historical change
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quick region pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {filteredObservations.map((obs) => (
+                    <button
+                      key={obs.id}
+                      type="button"
+                      onClick={() => setSelectedObsId(obs.id)}
+                      className={`rounded-lg px-2.5 py-1 text-xs transition ${
+                        obs.id === selectedObservation.id
+                          ? "bg-emerald-500/20 font-medium text-emerald-300 border border-emerald-400/40"
+                          : "bg-[#080D17] text-slate-400 border border-white/10 hover:text-white"
+                      }`}
+                    >
+                      {obs.name}
+                    </button>
+                  ))}
                 </div>
               </div>
-            );
-          })}
-        </div>
 
-        <section className="mt-10 rounded-2xl border border-white/10 bg-[#101827] p-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-semibold">Global Earth Explorer</h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Our interactive environmental map will appear here.
-              </p>
+              <EarthMap
+                observations={filteredObservations}
+                domains={DOMAINS}
+                selectedObservation={selectedObservation}
+                onSelectObservation={(obs) => setSelectedObsId(obs.id)}
+              />
+
+              {/* Earth Timeline year selector */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#080D17] px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
+                  <Clock size={14} className="text-emerald-400" />
+                  Earth Timeline
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedObservation.timeline.map((pt) => (
+                    <button
+                      key={pt.year}
+                      type="button"
+                      onClick={() => setSelectedYear(pt.year)}
+                      className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                        selectedYear === pt.year
+                          ? "bg-emerald-500 text-slate-950"
+                          : "bg-[#101827] text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {pt.year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <div className="lg:col-span-4">
+              <ObservationPanel
+                observation={selectedObservation}
+                selectedYear={selectedYear}
+              />
             </div>
-            <Globe2 size={32} className="text-emerald-400" />
           </div>
 
-          <div className="mt-6 flex min-h-64 items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#080D17]">
-            <div className="text-center">
-              <Globe2 size={48} className="mx-auto text-emerald-400/60" />
-              <p className="mt-4 text-slate-400">
-                Interactive map coming in Step 3
-              </p>
-            </div>
-          </div>
-        </section>
-      </section>
-    </main>
+          {/* Historical trajectory chart */}
+          <TrendChart
+            observation={selectedObservation}
+            accentColor={activeDomainConfig.accentColor}
+          />
+        </main>
+      </div>
+    </div>
   );
 }

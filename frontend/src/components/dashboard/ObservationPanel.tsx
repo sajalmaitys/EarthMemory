@@ -1,0 +1,101 @@
+"use client";
+
+import { AlertTriangle, CheckCircle2, Database, MapPin, Calendar } from "lucide-react";
+import { RegionObservation } from "@/types/earth";
+
+interface ObservationPanelProps {
+  observation: RegionObservation;
+  selectedYear: number;
+}
+
+export function ObservationPanel({
+  observation,
+  selectedYear,
+}: ObservationPanelProps) {
+  const yearPoint =
+    observation.timeline.find((pt) => pt.year === selectedYear) ??
+    observation.timeline[observation.timeline.length - 1];
+
+  return (
+    <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#101827] p-6">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Environmental Observation
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+            <AlertTriangle size={12} />
+            {observation.causeStatus}
+          </span>
+        </div>
+
+        <h3 className="mt-3 text-xl font-semibold text-white">
+          {observation.name}
+        </h3>
+        <div className="mt-1 flex items-center gap-4 text-xs text-slate-400">
+          <span className="flex items-center gap-1">
+            <MapPin size={13} className="text-slate-500" />
+            {observation.location}
+          </span>
+          <span className="flex items-center gap-1">
+            <Calendar size={13} className="text-slate-500" />
+            {observation.period}
+          </span>
+        </div>
+
+        {/* Key measurement box */}
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-white/10 bg-[#080D17] p-3.5">
+            <p className="text-xs text-slate-400">Detected Change</p>
+            <p className="mt-1 text-2xl font-bold text-white">
+              {observation.affectedAreaKm2} km²
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Total over {observation.period}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#080D17] p-3.5">
+            <p className="text-xs text-slate-400">Snapshot ({yearPoint.year})</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-400">
+              {yearPoint.deltaKm2 >= 0 ? `+${yearPoint.deltaKm2}` : yearPoint.deltaKm2}{" "}
+              {observation.metricUnit}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Confidence: {observation.confidence}
+            </p>
+          </div>
+        </div>
+
+        {/* Possible explanation (kept separate from observed change) */}
+        <div className="mt-4 rounded-xl border border-white/10 bg-[#080D17]/70 p-4">
+          <p className="text-xs font-medium text-slate-300">
+            Possible Explanation
+          </p>
+          <p className="mt-1.5 text-xs leading-5 text-slate-400">
+            {observation.possibleExplanation}
+          </p>
+        </div>
+      </div>
+
+      {/* Evidence sources */}
+      <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+          <Database size={13} className="text-emerald-400" />
+          Evidence & Sources
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {observation.evidenceSources.map((src) => (
+            <span
+              key={src}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#080D17] px-2.5 py-1 text-xs text-slate-300"
+            >
+              <CheckCircle2 size={11} className="text-emerald-400" />
+              {src}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
