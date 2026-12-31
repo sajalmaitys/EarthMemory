@@ -33,7 +33,7 @@ export function EarthMap({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const popupRef = useRef<maplibregl.Popup | null>(null);
 
-  const [basemap, setBasemap] = useState<BasemapMode>("canvas");
+  const [basemap, setBasemap] = useState<BasemapMode>("satellite");
   const [projection, setProjection] = useState<ProjectionMode>("globe");
   const [cursorCoords, setCursorCoords] = useState<{
     lng: number;
@@ -81,6 +81,20 @@ export function EarthMap({
             tileSize: 256,
             attribution: "© Esri, USGS, NOAA",
           },
+          "esri-labels": {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+            ],
+            tileSize: 256,
+          },
+          "esri-roads": {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+            ],
+            tileSize: 256,
+          },
         },
         layers: [
           {
@@ -89,15 +103,31 @@ export function EarthMap({
             source: "esri-light",
             minzoom: 0,
             maxzoom: 16,
-            layout: { visibility: "visible" },
+            layout: { visibility: "none" },
           },
           {
             id: "esri-satellite-layer",
             type: "raster",
             source: "esri-satellite",
             minzoom: 0,
-            maxzoom: 16,
-            layout: { visibility: "none" },
+            maxzoom: 18,
+            layout: { visibility: "visible" },
+          },
+          {
+            id: "esri-roads-layer",
+            type: "raster",
+            source: "esri-roads",
+            minzoom: 0,
+            maxzoom: 18,
+            layout: { visibility: "visible" },
+          },
+          {
+            id: "esri-labels-layer",
+            type: "raster",
+            source: "esri-labels",
+            minzoom: 0,
+            maxzoom: 18,
+            layout: { visibility: "visible" },
           },
           {
             id: "esri-terrain-layer",
@@ -110,8 +140,8 @@ export function EarthMap({
         ],
       },
       center: selectedObservation.coordinates,
-      zoom: 2.4,
-      pitch: 15,
+      zoom: 10.5,
+      pitch: 0,
     });
 
     map.on("load", () => {
@@ -231,6 +261,16 @@ export function EarthMap({
       basemap === "satellite" ? "visible" : "none"
     );
     map.setLayoutProperty(
+      "esri-roads-layer",
+      "visibility",
+      basemap === "satellite" ? "visible" : "none"
+    );
+    map.setLayoutProperty(
+      "esri-labels-layer",
+      "visibility",
+      basemap === "satellite" ? "visible" : "none"
+    );
+    map.setLayoutProperty(
       "esri-terrain-layer",
       "visibility",
       basemap === "terrain" ? "visible" : "none"
@@ -341,8 +381,8 @@ export function EarthMap({
 
     map.flyTo({
       center: selectedObservation.coordinates,
-      zoom: selectedObservation.zoom,
-      pitch: 25,
+      zoom: Math.max(selectedObservation.zoom, 10.5),
+      pitch: 0,
       duration: 1200,
       essential: true,
     });
