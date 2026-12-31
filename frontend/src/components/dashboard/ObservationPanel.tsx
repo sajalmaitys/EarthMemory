@@ -16,6 +16,12 @@ export function ObservationPanel({
     observation.timeline.find((pt) => pt.year === selectedYear) ??
     observation.timeline[observation.timeline.length - 1];
 
+  const firstYear = observation.timeline[0]?.year ?? 2015;
+  const lastYear =
+    observation.timeline[observation.timeline.length - 1]?.year ?? 2025;
+  const spanYears = Math.max(1, lastYear - firstYear);
+  const annualRate = (observation.affectedAreaKm2 / spanYears).toFixed(2);
+
   return (
     <div className="flex h-full flex-col justify-between rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)]">
       <div>
@@ -51,7 +57,7 @@ export function ObservationPanel({
               {observation.affectedAreaKm2} km²
             </p>
             <p className="mt-0.5 text-[11px] text-[#797067]">
-              Total over {observation.period}
+              Rate: {annualRate} km²/yr ({observation.period})
             </p>
           </div>
 

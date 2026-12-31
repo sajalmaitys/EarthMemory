@@ -27,6 +27,7 @@ export function ExplorerView({
   const [targetYear, setTargetYear] = useState<number>(
     years[years.length - 1] ?? 2025
   );
+  const [splitPercent, setSplitPercent] = useState<number>(50);
 
   const basePoint =
     selectedObservation.timeline.find((t) => t.year === baselineYear) ??
@@ -130,13 +131,54 @@ export function ExplorerView({
 
       {/* Expanded Map + Evidence */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] lg:col-span-8">
+        <div className="space-y-4 rounded-[12px] border border-[#e3e0dd] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] lg:col-span-8">
           <EarthMap
             observations={observations}
             domains={domains}
             selectedObservation={selectedObservation}
             onSelectObservation={onSelectObservation}
           />
+
+          {/* Interactive Before / After Comparison Slider */}
+          <div className="rounded-lg border border-[#e3e0dd] bg-[#fcfaf7] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold uppercase tracking-[0.05em] text-[#423d38]">
+                Before / After Comparison ({baselineYear} vs {targetYear})
+              </span>
+              <span className="font-mono text-[#797067]">
+                Split: {splitPercent}% {baselineYear} / {100 - splitPercent}%{" "}
+                {targetYear}
+              </span>
+            </div>
+
+            <div className="relative mt-3 h-14 overflow-hidden rounded-md border border-[#e3e0dd] bg-[#edebe9]">
+              <div
+                className="flex h-full items-center justify-between bg-[#423d38] px-4 text-xs font-semibold text-white"
+                style={{ width: `${splitPercent}%` }}
+              >
+                <span className="truncate">
+                  {baselineYear}: {basePoint.value} {selectedObservation.metricUnit}
+                </span>
+              </div>
+              <div
+                className="absolute right-0 top-0 flex h-full items-center justify-end px-4 text-xs font-semibold text-[#423d38]"
+                style={{ width: `${100 - splitPercent}%` }}
+              >
+                <span className="truncate">
+                  {targetYear}: {targetPoint.value} {selectedObservation.metricUnit}
+                </span>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              min={15}
+              max={85}
+              value={splitPercent}
+              onChange={(e) => setSplitPercent(Number(e.target.value))}
+              className="mt-3 w-full accent-[#fe6e00]"
+            />
+          </div>
         </div>
         <div className="lg:col-span-4">
           <ObservationPanel

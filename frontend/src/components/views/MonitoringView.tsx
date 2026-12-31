@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { BellRing, CheckCircle2, ArrowUpRight, ShieldAlert } from "lucide-react";
+import {
+  BellRing,
+  CheckCircle2,
+  ArrowUpRight,
+  ShieldAlert,
+  Plus,
+} from "lucide-react";
 import { RegionObservation } from "@/types/earth";
 
 interface MonitoringViewProps {
@@ -54,18 +60,40 @@ const INITIAL_ALERTS: AlertRule[] = [
 ];
 
 /**
- * Alerts & Watch view for monitoring threshold-based environmental changes.
+ * Alerts & Watch view for monitoring threshold-based environmental changes
+ * and creating custom regional watch rules.
  */
 export function MonitoringView({
   observations,
   onInspectRegion,
 }: MonitoringViewProps) {
   const [alerts, setAlerts] = useState<AlertRule[]>(INITIAL_ALERTS);
+  const [selectedObsId, setSelectedObsId] = useState<string>(
+    observations[0]?.id ?? "sundarbans-north"
+  );
+  const [thresholdKm2, setThresholdKm2] = useState<string>("15");
+  const [severity, setSeverity] = useState<"High" | "Moderate">("High");
 
   const toggleAlert = (id: string) => {
     setAlerts((prev) =>
       prev.map((a) => (a.id === id ? { ...a, enabled: !a.enabled } : a))
     );
+  };
+
+  const handleAddAlert = (e: React.FormEvent) => {
+    e.preventDefault();
+    const obs = observations.find((o) => o.id === selectedObsId);
+    if (!obs) return;
+
+    const newRule: AlertRule = {
+      id: `alert-${Date.now()}`,
+      observationId: obs.id,
+      title: `Custom watch: ${obs.name}`,
+      threshold: `Threshold: > ${thresholdKm2 || "10"} km² surface change`,
+      severity,
+      enabled: true,
+    };
+    setAlerts((prev) => [newRule, ...prev]);
   };
 
   return (
@@ -81,6 +109,64 @@ export function MonitoringView({
           Receive alerts when satellite observations cross your area-change thresholds.
         </p>
       </div>
+
+      {/* Create Custom Watch Alert */}
+      <form
+        onSubmit={handleAddAlert}
+        className="grid gap-3 rounded-[12px] border border-[#e3e0dd] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] md:grid-cols-4 md:items-end"
+      >
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[#797067]">
+            Study Region
+          </label>
+          <select
+            value={selectedObsId}
+            onChange={(e) => setSelectedObsId(e.target.value)}
+            className="mt-1.5 h-10 w-full rounded-[6px] border border-[#e3e0dd] bg-[#fcfaf7] px-3 text-sm text-[#423d38] outline-none focus:border-[#fe6e00]"
+          >
+            {observations.map((obs) => (
+              <option key={obs.id} value={obs.id}>
+                {obs.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[#797067]">
+            Threshold (km²)
+          </label>
+          <input
+            type="number"
+            min={1}
+            value={thresholdKm2}
+            onChange={(e) => setThresholdKm2(e.target.value)}
+            className="mt-1.5 h-10 w-full rounded-[6px] border border-[#e3e0dd] bg-[#fcfaf7] px-3 text-sm text-[#423d38] outline-none focus:border-[#fe6e00]"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[#797067]">
+            Priority
+          </label>
+          <select
+            value={severity}
+            onChange={(e) => setSeverity(e.target.value as "High" | "Moderate")}
+            className="mt-1.5 h-10 w-full rounded-[6px] border border-[#e3e0dd] bg-[#fcfaf7] px-3 text-sm text-[#423d38] outline-none focus:border-[#fe6e00]"
+          >
+            <option value="High">High Priority</option>
+            <option value="Moderate">Moderate Priority</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-[#fe6e00] px-4 text-sm font-medium text-white transition hover:bg-[#ff6b00]"
+        >
+          <Plus size={16} />
+          Add Watch Rule
+        </button>
+      </form>
 
       <div className="grid gap-4 md:grid-cols-2">
         {alerts.map((alert) => {

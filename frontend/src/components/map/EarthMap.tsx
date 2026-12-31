@@ -80,6 +80,66 @@ export function EarthMap({
       zoom: 2.2,
     });
 
+    map.on("load", () => {
+      const features = observations.map((obs) => {
+        const [lng, lat] = obs.coordinates;
+        const dLng = 0.45;
+        const dLat = 0.35;
+        return {
+          type: "Feature" as const,
+          properties: { id: obs.id, name: obs.name },
+          geometry: {
+            type: "Polygon" as const,
+            coordinates: [
+              [
+                [lng - dLng, lat - dLat],
+                [lng + dLng, lat - dLat],
+                [lng + dLng, lat + dLat],
+                [lng - dLng, lat + dLat],
+                [lng - dLng, lat - dLat],
+              ],
+            ],
+          },
+        };
+      });
+
+      map.addSource("study-zones", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features },
+      });
+
+      map.addLayer({
+        id: "study-zones-fill",
+        type: "fill",
+        source: "study-zones",
+        paint: {
+          "fill-color": "#fe6e00",
+          "fill-opacity": [
+            "case",
+            ["==", ["get", "id"], selectedObservation.id],
+            0.25,
+            0.08,
+          ],
+        },
+      });
+
+      map.addLayer({
+        id: "study-zones-outline",
+        type: "line",
+        source: "study-zones",
+        paint: {
+          "line-color": "#fe6e00",
+          "line-width": [
+            "case",
+            ["==", ["get", "id"], selectedObservation.id],
+            2.5,
+            1.2,
+          ],
+          "line-dasharray": [2, 2],
+        },
+      });
+    });
+
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     mapRef.current = map;
 
@@ -144,10 +204,25 @@ export function EarthMap({
     });
   }, [observations, domains, selectedObservation, onSelectObservation]);
 
-  // Smoothly fly to the selected observation
+  // Smoothly fly to the selected observation & highlight its polygon
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+
+    if (map.getLayer("study-zones-fill")) {
+      map.setPaintProperty("study-zones-fill", "fill-opacity", [
+        "case",
+        ["==", ["get", "id"], selectedObservation.id],
+        0.25,
+        0.08,
+      ]);
+      map.setPaintProperty("study-zones-outline", "line-width", [
+        "case",
+        ["==", ["get", "id"], selectedObservation.id],
+        2.5,
+        1.2,
+      ]);
+    }
 
     map.flyTo({
       center: selectedObservation.coordinates,
