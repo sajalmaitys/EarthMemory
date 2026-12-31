@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import { Search, Bell, Globe2 } from "lucide-react";
+import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 
 interface TopBarProps {
   searchQuery: string;
@@ -36,7 +38,7 @@ export function TopBar({ searchQuery, onSearchChange }: TopBarProps) {
         </div>
       </div>
 
-      {/* Right actions */}
+      {/* Right actions + Clerk auth controls */}
       <div className="flex items-center gap-2.5">
         <span className="hidden rounded-full bg-[#fef9c2] px-2.5 py-1 text-xs font-semibold tracking-[0.05em] text-[#874b00] sm:inline-flex">
           MOCK TELEMETRY
@@ -48,9 +50,32 @@ export function TopBar({ searchQuery, onSearchChange }: TopBarProps) {
         >
           <Bell size={18} />
         </button>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fe6e00] text-xs font-bold text-white">
-          EM
-        </div>
+
+        <Suspense fallback={<div className="h-9 w-20 rounded-md bg-white/10" />}>
+          <Show when="signed-out">
+            <div className="flex items-center gap-2">
+              <SignInButton mode="modal">
+                <button
+                  type="button"
+                  className="h-9 rounded-[6px] border border-white/15 px-3 text-xs font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button
+                  type="button"
+                  className="h-9 rounded-[6px] bg-[#fe6e00] px-3 text-xs font-semibold text-white transition hover:bg-[#ff6b00]"
+                >
+                  Sign up
+                </button>
+              </SignUpButton>
+            </div>
+          </Show>
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+        </Suspense>
       </div>
     </header>
   );
