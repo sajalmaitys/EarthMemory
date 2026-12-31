@@ -26,10 +26,20 @@ export default function Home() {
     const query = searchQuery.trim().toLowerCase();
     return OBSERVATIONS.filter((obs) => {
       const matchesDomain = activeDomain === "all" || obs.domain === activeDomain;
-      const matchesSearch =
-        !query ||
-        obs.name.toLowerCase().includes(query) ||
-        obs.location.toLowerCase().includes(query);
+      const domainMeta = DOMAINS.find((d) => d.id === obs.domain);
+      const searchableText = [
+        obs.name,
+        obs.location,
+        obs.domain,
+        domainMeta?.title ?? "",
+        obs.metricLabel,
+        obs.possibleExplanation,
+        ...obs.evidenceSources,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch = !query || searchableText.includes(query);
       return matchesDomain && matchesSearch;
     });
   }, [activeDomain, searchQuery]);
@@ -67,7 +77,15 @@ export default function Home() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+        <TopBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          results={filteredObservations}
+          onSelectResult={(obs) => {
+            setSelectedObsId(obs.id);
+            setActiveDomain("all");
+          }}
+        />
 
         {/* Mobile navigation pills */}
         <div className="flex gap-2 overflow-x-auto border-b border-white/10 bg-black/70 px-4 py-2.5 text-white backdrop-blur-[12px] lg:hidden">
